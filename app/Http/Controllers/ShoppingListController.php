@@ -63,6 +63,7 @@ class ShoppingListController extends Controller
             'lists' => $lists,
             'activeList' => $activeList,
             'groupedProducts' => $groupedProducts,
+            'personalTags' => Tag::where('user_id', $user->id)->orderBy('name')->pluck('name'),
             'catalog' => $catalog,
             'categoryKeywords' => $keywords,
         ]);

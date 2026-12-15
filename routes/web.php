@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShoppingListController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lists', [ShoppingListController::class, 'store'])->name('lists.store');
     Route::post('/lists/{list}/share', [ShoppingListController::class, 'share'])->name('lists.share');
     Route::delete('/lists/{list}', [ShoppingListController::class, 'destroy'])->name('lists.destroy');
+
+    Route::post('/lists/{list}/tags', [TagController::class, 'store'])->name('tags.store');
 
     Route::post('/lists/{list}/categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::patch('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');

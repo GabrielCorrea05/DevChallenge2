@@ -13,6 +13,7 @@ class Tag extends Model
 
     protected $fillable = [
         'list_id',
+        'user_id',
         'name',
         'color',
     ];

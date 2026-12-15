@@ -136,9 +136,9 @@
                                 <select id="product-tag" name="tag" x-model="tag"
                                     class="mt-1 w-full border-0 border-b border-stone-300 bg-transparent px-0 py-1.5 text-sm text-stone-900 focus:border-stone-900 focus:ring-0">
                                     <option value="">Ninguna</option>
-                                    <option value="Bonpreu-Esclat">Bonpreu-Esclat</option>
-                                    <option value="Mercadona">Mercadona</option>
-                                    <option value="Urgente">Urgente</option>
+                                    @foreach ($personalTags->merge($activeList->tags->pluck('name'))->unique()->sort() as $tagName)
+                                        <option value="{{ $tagName }}">{{ $tagName }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -149,6 +149,16 @@
                                 </button>
                             </div>
                         </form>
+
+                        <details class="mt-4">
+                            <summary class="cursor-pointer text-sm font-medium">Nueva etiqueta</summary>
+                            <form action="{{ route('tags.store', $activeList) }}" method="POST" class="mt-2 flex gap-2">
+                                @csrf
+                                <input name="name" aria-label="Nombre de la etiqueta" placeholder="Ej. Mercado" maxlength="100" required
+                                    class="min-w-0 flex-1 rounded-md border-stone-300 text-base" />
+                                <button type="submit" class="min-h-11 rounded-md bg-stone-900 px-3 text-sm text-white">Guardar</button>
+                            </form>
+                        </details>
 
                         @if ($catalog->isNotEmpty())
                             <div class="mt-4 flex flex-wrap items-center gap-1.5">
