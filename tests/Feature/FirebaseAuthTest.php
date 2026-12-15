@@ -113,6 +113,7 @@ class FirebaseAuthTest extends TestCase
 
     public function test_a_list_shared_by_email_is_visible_after_logging_in_with_google(): void
     {
+        User::factory()->create(['email' => 'compartit@gmail.com']);
         $owner = User::factory()->create(['email' => 'owner@example.com']);
 
         $list = ShoppingList::create(['name' => 'Compra pis', 'owner_id' => $owner->id]);
@@ -175,6 +176,24 @@ class FirebaseAuthTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_google_requires_a_verified_email(): void
+    {
+        $this->postJson(route('auth.firebase'), [
+            'id_token' => $this->idToken(['email_verified' => false]),
+        ])->assertUnprocessable();
+        $this->assertGuest();
+    }
+
+    public function test_google_cannot_replace_another_uid(): void
+    {
+        $user = User::factory()->create(['firebase_uid' => 'original']);
+        $this->postJson(route('auth.firebase'), [
+            'id_token' => $this->idToken(['email' => $user->email, 'sub' => 'different']),
+        ])->assertUnprocessable();
+        $this->assertSame('original', $user->fresh()->firebase_uid);
+        $this->assertGuest();
+    }
+
     public function test_a_token_without_email_is_rejected(): void
     {
         $claims = ['sub' => 'uid-sense-email'];
@@ -204,6 +223,7 @@ class FirebaseAuthTest extends TestCase
             'sub' => 'uid-per-defecte',
             'email' => 'usuari@gmail.com',
             'email_verified' => true,
+            'firebase' => ['sign_in_provider' => 'google.com'],
         ], $claims), static fn ($value, $key) => ! in_array($key, $removeClaims, true), ARRAY_FILTER_USE_BOTH);
 
         $header = $this->base64UrlEncode(json_encode(['alg' => 'RS256', 'kid' => $this->kid, 'typ' => 'JWT']));

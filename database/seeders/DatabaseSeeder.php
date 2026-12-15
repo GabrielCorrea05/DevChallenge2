@@ -17,22 +17,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Demo Alumno',
-                'password' => Hash::make('password'),
-            ]
-        );
-
-        $profesor = User::firstOrCreate(
-            ['email' => 'oscar@ejemplo.com'],
-            [
-                'name' => 'Profesor Óscar',
-                'password' => Hash::make('password'),
-            ]
-        );
-
         $templates = [
             ['name' => 'Ous', 'category_name' => 'Frescos'],
             ['name' => 'Llet', 'category_name' => 'Làctics'],
@@ -76,6 +60,26 @@ class DatabaseSeeder extends Seeder
         foreach ($keywords as $kw => $cat) {
             CategoryKeyword::firstOrCreate(['keyword' => $kw], ['category_name' => $cat]);
         }
+
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        $user = User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Demo Alumno',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        $profesor = User::firstOrCreate(
+            ['email' => 'oscar@ejemplo.com'],
+            [
+                'name' => 'Profesor Óscar',
+                'password' => Hash::make('password'),
+            ]
+        );
 
         $list = ShoppingList::firstOrCreate(
             ['name' => 'Demo Evaluación', 'owner_id' => $user->id],

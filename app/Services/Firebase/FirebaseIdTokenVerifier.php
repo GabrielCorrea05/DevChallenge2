@@ -62,10 +62,14 @@ class FirebaseIdTokenVerifier
 
         $this->assertClaims($payload, $projectId);
 
+        if (($payload['firebase']['sign_in_provider'] ?? null) !== 'google.com') {
+            throw new FirebaseAuthException('Selecciona el acceso con Google.');
+        }
+
         return new FirebaseIdentity(
             uid: (string) $payload['sub'],
             email: strtolower((string) $payload['email']),
-            emailVerified: (bool) ($payload['email_verified'] ?? false),
+            emailVerified: ($payload['email_verified'] ?? false) === true,
             name: $this->cleanName($payload['name'] ?? null, $payload['email']),
             avatar: is_string($payload['picture'] ?? null) ? $payload['picture'] : null,
         );

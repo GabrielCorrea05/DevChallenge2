@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Category;
 use App\Models\CategoryKeyword;
-use App\Models\ListInvitation;
 use App\Models\ProductTemplate;
 use App\Models\ShoppingList;
 use App\Models\Tag;
@@ -13,7 +12,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ShoppingListController extends Controller
@@ -51,7 +50,7 @@ class ShoppingListController extends Controller
                     },
                 ]);
 
-                $groupedProducts = $activeList->products->groupBy(function ($product) {
+                $groupedProducts = $activeList->products->where('is_completed', false)->groupBy(function ($product) {
                     return $product->category ? $product->category->name : 'Sin categoría';
                 });
             }
@@ -140,25 +139,19 @@ class ShoppingListController extends Controller
 
         $user = Auth::user();
 
-        $targetUser = User::firstOrCreate(
-            ['email' => $validated['email']],
-            [
-                'name' => Str::before($validated['email'], '@'),
-                'password' => bcrypt(Str::random(16)),
-            ]
-        );
+        $targetUser = User::where('email', strtolower($validated['email']))->first();
 
-        $list->members()->syncWithoutDetaching([
-            $targetUser->id => ['role' => 'member'],
-        ]);
+        if (! $targetUser) {
+            throw ValidationException::withMessages([
+                'email' => 'Esta persona debe registrarse antes de recibir la lista.',
+            ]);
+        }
 
-        ListInvitation::create([
-            'list_id' => $list->id,
-            'email' => $validated['email'],
-            'token' => Str::random(32),
-            'expires_at' => now()->addDays(7),
-            'accepted_at' => now(),
-        ]);
+        if ($targetUser->id === $list->owner_id || $list->members()->whereKey($targetUser->id)->exists()) {
+            return back()->with('status', 'Esta persona ya tiene acceso.');
+        }
+
+        $list->members()->syncWithoutDetaching([$targetUser->id]);
 
         Activity::create([
             'list_id' => $list->id,

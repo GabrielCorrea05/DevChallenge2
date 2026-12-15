@@ -12,7 +12,7 @@ return new class extends Migration
             // UID de Firebase (auth.uid). Permite reconocer al usuario aunque
             // cambie de correo en Google. Nullable: quien entra con email y
             // contraseña no tiene UID de Firebase.
-            $table->string('firebase_uid')->nullable()->unique()->after('google_id');
+            $table->string('firebase_uid')->nullable()->unique();
         });
     }
 

@@ -6,12 +6,12 @@
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form id="email-login" method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
         <div>
             <label for="email" class="block text-[11px] font-medium uppercase tracking-[0.06em] text-stone-500">Correo electrónico</label>
-            <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username"
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
                 class="mt-1 w-full border-0 border-b border-stone-300 bg-transparent px-0 py-2 text-sm text-stone-900 placeholder:text-stone-300 focus:border-stone-900 focus:ring-0" />
             <x-input-error :messages="$errors->get('email')" class="mt-1" />
         </div>
@@ -37,6 +37,8 @@
             @endif
         </div>
 
+        <p id="login-error" role="alert" class="text-sm text-red-700"></p>
+
         <button type="submit"
             class="h-10 w-full rounded-lg bg-stone-900 text-[13px] font-medium text-white transition hover:bg-stone-800">
             Entrar
@@ -49,10 +51,4 @@
         ¿No tienes cuenta?
         <a href="{{ route('register') }}" class="font-medium text-stone-900 underline-offset-2 hover:underline">Crear una</a>
     </p>
-
-    <div class="mt-8 border-t border-stone-100 pt-4">
-        <p class="text-[11px] uppercase tracking-[0.06em] text-stone-400">Cuentas de prueba</p>
-        <p class="mt-1 text-[12px] text-stone-500">test@example.com · contraseña <span class="text-stone-700">password</span></p>
-        <p class="text-[12px] text-stone-500">oscar@ejemplo.com · contraseña <span class="text-stone-700">password</span></p>
-    </div>
 </x-guest-layout>

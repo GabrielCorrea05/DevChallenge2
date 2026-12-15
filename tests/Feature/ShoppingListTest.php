@@ -115,6 +115,8 @@ class ShoppingListTest extends TestCase
         ]);
         $list->members()->attach($user->id, ['role' => 'owner']);
 
+        $member = User::factory()->create(['email' => 'oscar@ejemplo.com']);
+
         $response = $this->actingAs($user)->post(route('lists.share', $list), [
             'email' => 'oscar@ejemplo.com',
         ]);
@@ -123,12 +125,23 @@ class ShoppingListTest extends TestCase
             'email' => 'oscar@ejemplo.com',
         ]);
 
-        $this->assertDatabaseHas('list_invitations', [
+        $this->assertDatabaseHas('list_user', [
             'list_id' => $list->id,
-            'email' => 'oscar@ejemplo.com',
+            'user_id' => $member->id,
         ]);
 
         $response->assertRedirect(route('lists.index', ['list_id' => $list->id]));
+    }
+
+    public function test_sharing_requires_a_registered_email(): void
+    {
+        $owner = User::factory()->create();
+        $list = ShoppingList::create(['name' => 'Casa', 'owner_id' => $owner->id]);
+
+        $this->actingAs($owner)->post(route('lists.share', $list), ['email' => 'nuevo@example.com'])
+            ->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('users', ['email' => 'nuevo@example.com']);
     }
 
     public function test_user_can_delete_product(): void

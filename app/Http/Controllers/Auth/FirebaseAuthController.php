@@ -41,12 +41,23 @@ class FirebaseAuthController extends Controller
             ]);
         }
 
+        if (! $identity->emailVerified) {
+            throw ValidationException::withMessages(['firebase' => 'Verifica tu correo en Google antes de entrar.']);
+        }
+
         $user = DB::transaction(function () use ($identity): User {
-            $user = User::query()
-                ->where('firebase_uid', $identity->uid)
-                ->first()
-                ?? User::query()->where('email', $identity->email)->first()
-                ?? new User;
+            $linkedUser = User::where('firebase_uid', $identity->uid)->lockForUpdate()->first();
+            $emailUser = User::where('email', $identity->email)->lockForUpdate()->first();
+
+            if ($emailUser && $emailUser->firebase_uid !== null && $emailUser->firebase_uid !== $identity->uid) {
+                throw ValidationException::withMessages(['firebase' => 'Este correo ya está vinculado a otra cuenta.']);
+            }
+
+            if ($linkedUser && $emailUser && ! $linkedUser->is($emailUser)) {
+                throw ValidationException::withMessages(['firebase' => 'Este correo pertenece a otra cuenta.']);
+            }
+
+            $user = $linkedUser ?? $emailUser ?? new User;
 
             $user->fill([
                 'name' => $user->exists ? $user->name : $identity->name,
