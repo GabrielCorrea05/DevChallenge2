@@ -17,33 +17,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Demo Alumno',
-                'password' => Hash::make('password'),
-            ]
-        );
-
-        $profesor = User::firstOrCreate(
-            ['email' => 'oscar@ejemplo.com'],
-            [
-                'name' => 'Profesor Óscar',
-                'password' => Hash::make('password'),
-            ]
-        );
-
         $templates = [
-            ['name' => 'Ous', 'emoji' => '🥚', 'category_name' => 'Frescos'],
-            ['name' => 'Llet', 'emoji' => '🥛', 'category_name' => 'Làctics'],
-            ['name' => 'Pa', 'emoji' => '🥖', 'category_name' => 'Forn'],
-            ['name' => 'Aigua', 'emoji' => '💧', 'category_name' => 'Begudes'],
-            ['name' => 'Avellanes', 'emoji' => '🌰', 'category_name' => 'Fruits secs'],
-            ['name' => 'Poma', 'emoji' => '🍎', 'category_name' => 'Fruita'],
-            ['name' => 'Pollastre', 'emoji' => '🍗', 'category_name' => 'Carnisseria'],
-            ['name' => 'Formatge', 'emoji' => '🧀', 'category_name' => 'Làctics'],
+            ['name' => 'Ous', 'category_name' => 'Frescos'],
+            ['name' => 'Llet', 'category_name' => 'Làctics'],
+            ['name' => 'Pa', 'category_name' => 'Forn'],
+            ['name' => 'Aigua', 'category_name' => 'Begudes'],
+            ['name' => 'Avellanes', 'category_name' => 'Fruits secs'],
+            ['name' => 'Poma', 'category_name' => 'Fruita'],
+            ['name' => 'Pollastre', 'category_name' => 'Carnisseria'],
+            ['name' => 'Formatge', 'category_name' => 'Làctics'],
         ];
-
         foreach ($templates as $tpl) {
             ProductTemplate::firstOrCreate(['name' => $tpl['name']], $tpl);
         }
@@ -77,9 +60,29 @@ class DatabaseSeeder extends Seeder
             CategoryKeyword::firstOrCreate(['keyword' => $kw], ['category_name' => $cat]);
         }
 
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        $user = User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Demo Alumno',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        $profesor = User::firstOrCreate(
+            ['email' => 'oscar@ejemplo.com'],
+            [
+                'name' => 'Profesor Óscar',
+                'password' => Hash::make('password'),
+            ]
+        );
+
         $list = ShoppingList::firstOrCreate(
             ['name' => 'Demo Evaluación', 'owner_id' => $user->id],
-            ['emoji' => '🛒', 'color' => '#4f46e5']
+            ['color' => '#4f46e5']
         );
 
         $list->members()->syncWithoutDetaching([
@@ -102,13 +105,13 @@ class DatabaseSeeder extends Seeder
         }
 
         $categories = [
-            ['name' => 'Làctics', 'emoji' => '🥛', 'position' => 1],
-            ['name' => 'Forn', 'emoji' => '🥖', 'position' => 2],
-            ['name' => 'Frescos', 'emoji' => '🥚', 'position' => 3],
-            ['name' => 'Begudes', 'emoji' => '💧', 'position' => 4],
-            ['name' => 'Fruits secs', 'emoji' => '🌰', 'position' => 5],
-            ['name' => 'Carnisseria', 'emoji' => '🍗', 'position' => 6],
-            ['name' => 'Fruita', 'emoji' => '🍎', 'position' => 7],
+            ['name' => 'Làctics', 'position' => 1],
+            ['name' => 'Forn', 'position' => 2],
+            ['name' => 'Frescos', 'position' => 3],
+            ['name' => 'Begudes', 'position' => 4],
+            ['name' => 'Fruits secs', 'position' => 5],
+            ['name' => 'Carnisseria', 'position' => 6],
+            ['name' => 'Fruita', 'position' => 7],
         ];
 
         $createdCats = [];
@@ -117,7 +120,6 @@ class DatabaseSeeder extends Seeder
                 'list_id' => $list->id,
                 'name' => $cat['name'],
             ], [
-                'emoji' => $cat['emoji'],
                 'position' => $cat['position'],
             ]);
         }

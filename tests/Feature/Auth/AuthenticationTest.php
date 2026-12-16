@@ -39,3 +39,13 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect('/');
 });
+
+test('email login returns the dashboard address as JSON', function () {
+    $user = User::factory()->create();
+
+    $this->postJson('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertOk()
+        ->assertJsonPath('redirect', route('dashboard'));
+
+    $this->assertAuthenticatedAs($user);
+});

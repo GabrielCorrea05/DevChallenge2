@@ -16,6 +16,8 @@ class ProductController extends Controller
 {
     public function store(Request $request, ShoppingList $list): RedirectResponse|JsonResponse
     {
+        $this->authorize('update', $list);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:255'],
@@ -76,6 +78,8 @@ class ProductController extends Controller
 
     public function quickAdd(Request $request, ShoppingList $list): RedirectResponse
     {
+        $this->authorize('update', $list);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'category' => ['required', 'string', 'max:255'],
@@ -115,6 +119,8 @@ class ProductController extends Controller
 
     public function toggleComplete(Request $request, Product $product): RedirectResponse|JsonResponse
     {
+        $this->authorize('update', $product->shoppingList);
+
         $user = Auth::user();
         $isCompleted = !$product->is_completed;
 
@@ -142,8 +148,56 @@ class ProductController extends Controller
         return redirect()->route('lists.index', ['list_id' => $product->list_id]);
     }
 
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $list = $product->shoppingList;
+
+        $this->authorize('update', $list);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'quantity' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $categoryId = $product->category_id;
+
+        if (! empty($validated['category'])) {
+            $category = Category::firstOrCreate(
+                [
+                    'list_id' => $list->id,
+                    'name' => trim($validated['category']),
+                ],
+                ['position' => 0]
+            );
+
+            $categoryId = $category->id;
+        }
+
+        $product->update([
+            'name' => trim($validated['name']),
+            'category_id' => $categoryId,
+            'quantity' => $validated['quantity'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        Activity::create([
+            'list_id' => $list->id,
+            'user_id' => Auth::id(),
+            'action' => 'editó el producto',
+            'subject_name' => $product->name,
+            'created_at' => now(),
+        ]);
+
+        return redirect()->route('lists.index', ['list_id' => $list->id])
+            ->with('status', 'Producto actualizado.');
+    }
+
     public function destroy(Request $request, Product $product): RedirectResponse|JsonResponse
     {
+        $this->authorize('update', $product->shoppingList);
+
         $user = Auth::user();
         $listId = $product->list_id;
         $productName = $product->name;
