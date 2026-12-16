@@ -293,8 +293,10 @@
                     </div>
 
                     @if ($activeList->activities->isNotEmpty())
-                        <div class="border-t border-stone-100 px-5 py-4">
-                            <h3 class="text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500">Actividad reciente</h3>
+                        <details class="border-t border-stone-100 px-5 py-4">
+                            <summary class="cursor-pointer text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500">
+                                Actividad reciente
+                            </summary>
                             <ul class="mt-2 space-y-1">
                                 @foreach ($activeList->activities->take(6) as $activity)
                                     <li class="flex items-baseline justify-between gap-3 text-[12px] text-stone-500">
@@ -307,7 +309,7 @@
                                     </li>
                                 @endforeach
                             </ul>
-                        </div>
+                        </details>
                     @endif
                 </section>
             @else

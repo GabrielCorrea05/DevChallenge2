@@ -27,7 +27,6 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Pollastre', 'category_name' => 'Carnisseria'],
             ['name' => 'Formatge', 'category_name' => 'Làctics'],
         ];
-
         foreach ($templates as $tpl) {
             ProductTemplate::firstOrCreate(['name' => $tpl['name']], $tpl);
         }
@@ -83,7 +82,7 @@ class DatabaseSeeder extends Seeder
 
         $list = ShoppingList::firstOrCreate(
             ['name' => 'Demo Evaluación', 'owner_id' => $user->id],
-            [ 'color' => '#4f46e5']
+            ['color' => '#4f46e5']
         );
 
         $list->members()->syncWithoutDetaching([
